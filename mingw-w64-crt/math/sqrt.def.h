@@ -83,6 +83,12 @@ __FLT_ABI (sqrt) (__FLT_TYPE x)
 #else
   asm volatile ("fsqrt %d[dst], %d[src]\n" : [dst] "=w" (res) : [src] "w" (x));
 #endif
+#elif defined(__rv64ec__) || defined(_RV64EC_)
+#if _NEW_COMPLEX_FLOAT
+  asm volatile ("fsqrt.s %[dst], %[src]\n" : [dst] "=f" (res) : [src] "f" (x));
+#else
+  asm volatile ("fsqrt.d %[dst], %[src]\n" : [dst] "=f" (res) : [src] "f" (x));
+#endif
 #elif defined(_X86_) || defined(__i386__) || defined(_AMD64_) || defined(__x86_64__)
   asm volatile ("fsqrt" : "=t" (res) : "0" (x));
 #else

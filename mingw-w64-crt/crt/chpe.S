@@ -4,9 +4,17 @@
  * No warranty is given; refer to the file DISCLAIMER.PD within this package.
  */
 
-#ifdef __arm64ec__
+#if defined(__arm64ec__) || defined(__rv64ec__)
 
 #define EXPORT_SYM(x) .globl x; x:
+
+#ifdef __rv64ec__
+#define EC_OS_SYM(s) __os_rv64x_##s
+#define EC_META_SYM(s) __rv64x_##s
+#else
+#define EC_OS_SYM(s) __os_arm64x_##s
+#define EC_META_SYM(s) __arm64x_##s
+#endif
 
 /*
  * These symbols are updated at runtime by the dynamic linker to point to emulator
@@ -14,43 +22,43 @@
  */
 	.section .00cfg, "dr"
 	.balign 16
-EXPORT_SYM(__os_arm64x_dispatch_call_no_redirect)
+EXPORT_SYM(EC_OS_SYM(dispatch_call_no_redirect))
 	.quad 0
-EXPORT_SYM(__os_arm64x_dispatch_ret)
+EXPORT_SYM(EC_OS_SYM(dispatch_ret))
 	.quad 0
-EXPORT_SYM(__os_arm64x_check_icall)
-EXPORT_SYM(__os_arm64x_dispatch_icall)
+EXPORT_SYM(EC_OS_SYM(check_icall))
+EXPORT_SYM(EC_OS_SYM(dispatch_icall))
 	.quad 0
-EXPORT_SYM(__os_arm64x_check_call)
-EXPORT_SYM(__os_arm64x_dispatch_call)
+EXPORT_SYM(EC_OS_SYM(check_call))
+EXPORT_SYM(EC_OS_SYM(dispatch_call))
 	.quad 0
-EXPORT_SYM(__os_arm64x_check_icall_cfg)
-EXPORT_SYM(__os_arm64x_check_dispatch_cfg)
+EXPORT_SYM(EC_OS_SYM(check_icall_cfg))
+EXPORT_SYM(EC_OS_SYM(check_dispatch_cfg))
 	.quad 0
-EXPORT_SYM(__os_arm64x_rdtsc)
-EXPORT_SYM(__os_arm64x_get_x64_information)
+EXPORT_SYM(EC_OS_SYM(rdtsc))
+EXPORT_SYM(EC_OS_SYM(get_x64_information))
 	.quad 0
-EXPORT_SYM(__os_arm64x_set_x64_information)
-EXPORT_SYM(__os_arm64x_cpuidex)
+EXPORT_SYM(EC_OS_SYM(set_x64_information))
+EXPORT_SYM(EC_OS_SYM(cpuidex))
 	.quad 0
-EXPORT_SYM(__os_arm64x_x64_jump)
-EXPORT_SYM(__os_arm64x_dispatch_fptr)
+EXPORT_SYM(EC_OS_SYM(x64_jump))
+EXPORT_SYM(EC_OS_SYM(dispatch_fptr))
 	.quad 0
-EXPORT_SYM(__os_arm64x_helper3)
+EXPORT_SYM(EC_OS_SYM(helper3))
 	.quad 0
-EXPORT_SYM(__os_arm64x_helper4)
+EXPORT_SYM(EC_OS_SYM(helper4))
 	.quad 0
-EXPORT_SYM(__os_arm64x_helper5)
+EXPORT_SYM(EC_OS_SYM(helper5))
 	.quad 0
-EXPORT_SYM(__os_arm64x_helper6)
+EXPORT_SYM(EC_OS_SYM(helper6))
 	.quad 0
-EXPORT_SYM(__os_arm64x_helper7)
+EXPORT_SYM(EC_OS_SYM(helper7))
 	.quad 0
-EXPORT_SYM(__os_arm64x_helper8)
+EXPORT_SYM(EC_OS_SYM(helper8))
 	.quad 0
 
 /*
- * This structure is read at runtime by the dynamic linker on ARM64EC to configure
+ * This structure is read at runtime by the dynamic linker on EC targets to configure
  * metadata necessary for EC code to interface with x86_64 code.
  */
 	.section	.rdata,"dr"
@@ -60,30 +68,30 @@ EXPORT_SYM(__chpe_metadata)
 	.rva  __hybrid_code_map /* CodeMap */
 	.long __hybrid_code_map_count /* CodeMapCount */
 	.rva  __x64_code_ranges_to_entry_points /* CodeRangesToEntryPoints */
-	.rva __arm64x_redirection_metadata /* RedirectionMetadata */
-	.rva  __os_arm64x_dispatch_call_no_redirect /* __os_arm64x_dispatch_call_no_redirect */
-	.rva  __os_arm64x_dispatch_ret /* __os_arm64x_dispatch_ret */
-	.rva  __os_arm64x_check_call /* __os_arm64x_dispatch_call */
-	.rva  __os_arm64x_check_icall /* __os_arm64x_dispatch_icall */
-	.rva  __os_arm64x_check_icall_cfg /* __os_arm64x_dispatch_icall_cfg */
-	.rva  __arm64x_native_entrypoint /* AlternateEntryPoint */
+	.rva  EC_META_SYM(redirection_metadata) /* RedirectionMetadata */
+	.rva  EC_OS_SYM(dispatch_call_no_redirect)
+	.rva  EC_OS_SYM(dispatch_ret)
+	.rva  EC_OS_SYM(check_call)
+	.rva  EC_OS_SYM(check_icall)
+	.rva  EC_OS_SYM(check_icall_cfg)
+	.rva  EC_META_SYM(native_entrypoint) /* AlternateEntryPoint */
 	.rva  __hybrid_auxiliary_iat /* AuxiliaryIAT */
 	.long __x64_code_ranges_to_entry_points_count /* CodeRangesToEntryPointsCount */
-	.long __arm64x_redirection_metadata_count /* RedirectionMetadataCount */
-	.rva  __os_arm64x_get_x64_information /* GetX64InformationFunctionPointer */
-	.rva  __os_arm64x_set_x64_information /* SetX64InformationFunctionPointer */
-	.rva  __arm64x_extra_rfe_table /* ExtraRFETable */
-	.long __arm64x_extra_rfe_table_size /* ExtraRFETableSize */
-	.rva  __os_arm64x_x64_jump /* __os_arm64x_dispatch_fptr */
+	.long EC_META_SYM(redirection_metadata_count) /* RedirectionMetadataCount */
+	.rva  EC_OS_SYM(get_x64_information) /* GetX64InformationFunctionPointer */
+	.rva  EC_OS_SYM(set_x64_information) /* SetX64InformationFunctionPointer */
+	.rva  EC_META_SYM(extra_rfe_table) /* ExtraRFETable */
+	.long EC_META_SYM(extra_rfe_table_size) /* ExtraRFETableSize */
+	.rva  EC_OS_SYM(x64_jump) /* dispatch_fptr */
 	.rva  __hybrid_auxiliary_iat_copy /* AuxiliaryIATCopy */
 	.rva  __hybrid_auxiliary_delayload_iat
 	.rva  __hybrid_auxiliary_delayload_iat_copy
 	.long __hybrid_image_info_bitfield
-	.rva  __os_arm64x_helper3
-	.rva  __os_arm64x_helper4
-	.rva  __os_arm64x_helper5
-	.rva  __os_arm64x_helper6
-	.rva  __os_arm64x_helper7
-	.rva  __os_arm64x_helper8
+	.rva  EC_OS_SYM(helper3)
+	.rva  EC_OS_SYM(helper4)
+	.rva  EC_OS_SYM(helper5)
+	.rva  EC_OS_SYM(helper6)
+	.rva  EC_OS_SYM(helper7)
+	.rva  EC_OS_SYM(helper8)
 
 #endif

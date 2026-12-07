@@ -6,7 +6,7 @@
 
 #include "internal.h"
 
-#if defined(__i386__) || (defined(__x86_64__) && !defined(__arm64ec__))
+#if defined(__i386__) || (defined(__x86_64__) && !defined(__arm64ec__) && !defined(__rv64ec__))
 /* Internal MinGW version of MS __control87_2 with following differences:
  * - Availability:
  *   - MinGW provides both i386 and x64 implementation
@@ -54,7 +54,7 @@ int __mingw_control87_2( unsigned int newval, unsigned int mask,
 unsigned int __mingw_controlfp(unsigned int newval, unsigned int mask)
 {
     unsigned int flags = 0;
-#if defined(__i386__) || (defined(__x86_64__) && !defined(__arm64ec__))
+#if defined(__i386__) || (defined(__x86_64__) && !defined(__arm64ec__) && !defined(__rv64ec__))
     unsigned int sse2_cw;
 
     __mingw_control87_2( newval, mask, &flags, &sse2_cw );

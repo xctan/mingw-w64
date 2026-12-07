@@ -582,6 +582,8 @@ __MINGW_INTRIN_INLINE void __cdecl __debugbreak(void)
 {
 #if defined(__aarch64__) || defined(__arm64ec__)
   __asm__ __volatile__("brk #0xf000");
+#elif defined(__rv64ec__)
+  __asm__ __volatile__("ebreak");
 #elif defined(__i386__) || defined(__x86_64__)
   __asm__ __volatile__("int {$}3":);
 #elif defined(__arm__)
@@ -599,6 +601,9 @@ __MINGW_INTRIN_INLINE void __cdecl __MINGW_ATTRIB_NORETURN __fastfail(unsigned i
 #if defined(__aarch64__) || defined(__arm64ec__)
   register unsigned int __w0 __asm__("w0") = _Code;
   __asm__ __volatile__("brk #0xf003"::"r"(__w0));
+#elif defined(__rv64ec__)
+  register unsigned int __a0 __asm__("a0") = _Code;
+  __asm__ __volatile__("ebreak"::"r"(__a0));
 #elif defined(__i386__) || defined(__x86_64__)
   __asm__ __volatile__("int {$}0x29"::"c"(_Code));
 #elif defined(__arm__)
@@ -612,7 +617,7 @@ __MINGW_INTRIN_INLINE void __cdecl __MINGW_ATTRIB_NORETURN __fastfail(unsigned i
 #endif /* !__MINGW_HAS_BUILTIN(__fastfail) */
 
 
-#if !__MINGW_HAS_BUILTIN(__prefetch) && (defined(__arm__) || defined(__aarch64__) || defined(__arm64ec__))
+#if !__MINGW_HAS_BUILTIN(__prefetch) && (defined(__arm__) || defined(__aarch64__) || defined(__arm64ec__) || defined(__rv64ec__))
 void __cdecl __prefetch(const void *_Addr);
 __MINGW_INTRIN_INLINE void __cdecl __prefetch(const void *_Addr)
 {
@@ -620,9 +625,11 @@ __MINGW_INTRIN_INLINE void __cdecl __prefetch(const void *_Addr)
   __asm__ __volatile__("pld [%0]"::"r"(_Addr));
 #elif defined(__aarch64__) || defined(__arm64ec__)
   __asm__ __volatile__("prfm pldl1keep, [%0]"::"r"(_Addr));
+#elif defined(__rv64ec__)
+  __builtin_prefetch(_Addr);
 #endif
 }
-#endif /* !__MINGW_HAS_BUILTIN(__prefetch) && (defined(__arm__) || defined(__aarch64__) || defined(__arm64ec__)) */
+#endif /* !__MINGW_HAS_BUILTIN(__prefetch) && (defined(__arm__) || defined(__aarch64__) || defined(__arm64ec__) || defined(__rv64ec__)) */
 
 #endif /* defined(__MINGW_INTRIN_INLINE) */
 

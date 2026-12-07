@@ -29,6 +29,17 @@ double fma(double x, double y, double z){
   return z;
 }
 
+#elif defined(_RV64EC_) || defined(__rv64ec__)
+
+double fma(double x, double y, double z){
+  __asm__ (
+    "fmadd.d %0, %1, %2, %3\n"
+    : "=f"(z)
+    : "f"(x), "f"(y), "f"(z)
+  );
+  return z;
+}
+
 #elif defined(_AMD64_) || defined(__x86_64__) || defined(_X86_) || defined(__i386__)
 
 #include <math.h>

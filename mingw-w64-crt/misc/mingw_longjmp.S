@@ -5,7 +5,55 @@
  */
 #include <_mingw_mac.h>
 
-#if defined(__i386__) || defined(_ARM_) || defined(__arm__) || defined(_ARM64_) || defined(__aarch64__) || defined(__arm64ec__)
+#if defined(__rv64ec__)
+	.text
+	.balign 16
+	.globl "#__mingw_longjmp"
+	.def "#__mingw_longjmp"; .scl 2; .type 32; .endef
+	.weak_anti_dep __mingw_longjmp
+	.set __mingw_longjmp, "#__mingw_longjmp"
+"#__mingw_longjmp":
+	lw	t0, 0x58(a0)
+	fscsr	t0
+	vsetivli zero, 2, e64, m1, ta, ma
+	addi	t0, a0, 0x60
+	vle64.v	v6,  (t0)
+	addi	t0, a0, 0x70
+	vle64.v	v7,  (t0)
+	addi	t0, a0, 0x80
+	vle64.v	v8,  (t0)
+	addi	t0, a0, 0x90
+	vle64.v	v9,  (t0)
+	addi	t0, a0, 0xa0
+	vle64.v	v10, (t0)
+	addi	t0, a0, 0xb0
+	vle64.v	v11, (t0)
+	addi	t0, a0, 0xc0
+	vle64.v	v12, (t0)
+	addi	t0, a0, 0xd0
+	vle64.v	v13, (t0)
+	addi	t0, a0, 0xe0
+	vle64.v	v14, (t0)
+	addi	t0, a0, 0xf0
+	vle64.v	v15, (t0)
+	ld	fp, 0x100(a0)
+	ld	s1, 0x108(a0)
+	ld	s2, 0x08(a0)
+	ld	s3, 0x18(a0)
+	ld	s5, 0x20(a0)
+	ld	s4, 0x28(a0)
+	ld	s6, 0x30(a0)
+	ld	s7, 0x38(a0)
+	ld	s8, 0x40(a0)
+	ld	s9, 0x48(a0)
+	ld	ra, 0x50(a0)
+	ld	sp, 0x10(a0)
+	mv	a4, a1
+	bnez	a4, 1f
+	li	a4, 1
+1:
+	ret
+#elif defined(__i386__) || defined(_ARM_) || defined(__arm__) || defined(_ARM64_) || defined(__aarch64__) || defined(__arm64ec__)
 	.globl __MINGW_USYMBOL(__mingw_longjmp)
 	.def	__MINGW_USYMBOL(__mingw_longjmp);	.scl	2;	.type	32;	.endef
 __MINGW_USYMBOL(__mingw_longjmp):

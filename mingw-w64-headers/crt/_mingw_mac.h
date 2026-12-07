@@ -98,6 +98,13 @@
 #  endif
 #endif
 
+#if defined(__rv64ec__) && !defined(_M_RV64EC)
+#  define _M_RV64EC 1
+#endif
+#if defined(__rv64ec__) && !defined(_RV64EC_)
+#  define _RV64EC_ 1
+#endif
+
 #ifndef _X86_
    /* MS does not prefix symbols by underscores for 64-bit.  */
 #  ifndef __MINGW_USE_UNDERSCORE_PREFIX

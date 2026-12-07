@@ -6,7 +6,7 @@
 
 #include <_mingw_mac.h>
 
-#ifndef __arm64ec__
+#if !defined(__arm64ec__) && !defined(__rv64ec__)
 
 #ifndef __aarch64__
 #ifndef I386_SETJMP3_ONLY
@@ -238,4 +238,87 @@ __MINGW_USYMBOL(_setjmpex):
         mov     x0,  #0
         ret
 #endif
-#endif /* __arm64ec__ */
+#elif defined(__rv64ec__)
+        .globl  "#__intrinsic_setjmp"
+        .def    "#__intrinsic_setjmp"; .scl 2; .type 32; .endef
+        .globl  "#_setjmp"
+        .def    "#_setjmp"; .scl 2; .type 32; .endef
+        .globl  "#setjmp"
+        .def    "#setjmp"; .scl 2; .type 32; .endef
+        .globl  "#__intrinsic_setjmpex"
+        .def    "#__intrinsic_setjmpex"; .scl 2; .type 32; .endef
+        .globl  "#_setjmpex"
+        .def    "#_setjmpex"; .scl 2; .type 32; .endef
+
+        .weak_anti_dep __intrinsic_setjmp
+        .set __intrinsic_setjmp, "#__intrinsic_setjmp"
+        .weak_anti_dep _setjmp
+        .set _setjmp, "#_setjmp"
+        .weak_anti_dep setjmp
+        .set setjmp, "#setjmp"
+        .weak_anti_dep __intrinsic_setjmpex
+        .set __intrinsic_setjmpex, "#__intrinsic_setjmpex"
+        .weak_anti_dep _setjmpex
+        .set _setjmpex, "#_setjmpex"
+
+        .globl  __imp___intrinsic_setjmp
+        .set    __imp___intrinsic_setjmp, __imp__setjmpex
+        .globl  __imp__setjmp
+        .set    __imp__setjmp, __imp__setjmpex
+        .globl  __imp_setjmp
+        .set    __imp_setjmp, __imp__setjmpex
+        .globl  __imp___intrinsic_setjmpex
+        .set    __imp___intrinsic_setjmpex, __imp__setjmpex
+        .globl  __imp__setjmpex
+        .data
+        .balign 8
+__imp__setjmpex:
+        .quad   "#_setjmpex"
+
+        .text
+        .balign 16
+"#setjmp":
+"#__intrinsic_setjmp":
+"#_setjmp":
+"#__intrinsic_setjmpex":
+"#_setjmpex":
+        sd      a1, 0x00(a0)         /* jmp_buf->Frame */
+        sd      s2, 0x08(a0)         /* jmp_buf->Rbx (s2/x18) */
+        sd      sp, 0x10(a0)         /* jmp_buf->Rsp (sp/x2) */
+        sd      s3, 0x18(a0)         /* jmp_buf->Rbp (s3/x19) */
+        sd      s5, 0x20(a0)         /* jmp_buf->Rsi (s5/x21) */
+        sd      s4, 0x28(a0)         /* jmp_buf->Rdi (s4/x20) */
+        sd      s6, 0x30(a0)         /* jmp_buf->R12 (s6/x22) */
+        sd      s7, 0x38(a0)         /* jmp_buf->R13 (s7/x23) */
+        sd      s8, 0x40(a0)         /* jmp_buf->R14 (s8/x24) */
+        sd      s9, 0x48(a0)         /* jmp_buf->R15 (s9/x25) */
+        sd      ra, 0x50(a0)         /* jmp_buf->Rip (ra/x1) */
+        frcsr   t0
+        sw      t0, 0x58(a0)         /* jmp_buf->MxCsr (raw fcsr) */
+        sw      zero, 0x5c(a0)
+        vsetivli zero, 2, e64, m1, ta, ma
+        addi    t0, a0, 0x60
+        vse64.v v6,  (t0)
+        addi    t0, a0, 0x70
+        vse64.v v7,  (t0)
+        addi    t0, a0, 0x80
+        vse64.v v8,  (t0)
+        addi    t0, a0, 0x90
+        vse64.v v9,  (t0)
+        addi    t0, a0, 0xa0
+        vse64.v v10, (t0)
+        addi    t0, a0, 0xb0
+        vse64.v v11, (t0)
+        addi    t0, a0, 0xc0
+        vse64.v v12, (t0)
+        addi    t0, a0, 0xd0
+        vse64.v v13, (t0)
+        addi    t0, a0, 0xe0
+        vse64.v v14, (t0)
+        addi    t0, a0, 0xf0
+        vse64.v v15, (t0)
+        sd      fp, 0x100(a0)        /* jmp_buf->Fp (fp/x8) */
+        sd      s1, 0x108(a0)        /* jmp_buf->S1 (s1/x9) */
+        li      a4, 0
+        ret
+#endif /* !__arm64ec__ && !__rv64ec__ */

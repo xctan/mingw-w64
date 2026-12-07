@@ -28,6 +28,8 @@ AS_CASE(
       [winpthreads_host=arm64],
     [arm64ec],
       [winpthreads_host=arm64ec],
+    [riscv64],
+      [winpthreads_host=riscv64],
 dnl default
       [AC_MSG_ERROR([Unsupported host '$host'])]
 )
@@ -96,7 +98,7 @@ dnl       else
         [with_winnt=winxp],
       [arm32],
         [with_winnt=win8],
-      [arm64 | arm64ec],
+      [arm64 | arm64ec | riscv64],
         [with_winnt=win10]
   )]
 )

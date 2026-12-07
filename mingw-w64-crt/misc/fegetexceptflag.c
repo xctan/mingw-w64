@@ -14,7 +14,7 @@
 
 int fegetexceptflag(fexcept_t *status, int excepts)
 {
-#if defined(__i386__) || (defined(__x86_64__) && !defined(__arm64ec__))
+#if defined(__i386__) || (defined(__x86_64__) && !defined(__arm64ec__) && !defined(__rv64ec__))
     unsigned int x87, sse = 0;
     __mingw_setfp(NULL, 0, &x87, 0);
     if (__mingw_has_sse())

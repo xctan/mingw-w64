@@ -134,7 +134,7 @@ __INTRINSICS_USEINLINE
    FunctionName: Any valid function name
    DataType: __LONG32 or __int64
    OffsetConstraint: either "I" for 32bit data types or "J" for 64. */
-#if (defined(__x86_64__) && !defined(__arm64ec__)) || (defined(_AMD64_) && !defined(_ARM64EC_)) || defined(__i386__) || defined(_X86_)
+#if (defined(__x86_64__) && !defined(__arm64ec__) && !defined(__rv64ec__)) || (defined(_AMD64_) && !defined(_ARM64EC_) && !defined(_RV64EC_)) || defined(__i386__) || defined(_X86_)
 #define __buildbittesti(x, y, z, a) unsigned char x(y volatile *Base, y Offset) \
 { \
    unsigned char old; \
@@ -196,6 +196,23 @@ __INTRINSICS_USEINLINE
       : [old] "=&r" (old), [tmp1] "=&r" (tmp1), [tmp2] "=&r" (tmp2), [Base] "+m" (*Base) \
       : [bit] a "r" (bit) \
       : "memory", "cc"); \
+   return (old >> Offset) & 1; \
+}
+#elif defined(__rv64ec__) || defined(_RV64EC_)
+#define __buildbittesti(x, y, z, a) unsigned char x(y volatile *Base, y Offset) \
+{ \
+   unsigned int bit = 1U << Offset; \
+   unsigned int old = (z[0] == 'o') ? __atomic_fetch_or((unsigned int volatile *)Base, bit, __ATOMIC_SEQ_CST) \
+                    : (z[0] == 'b') ? __atomic_fetch_and((unsigned int volatile *)Base, ~bit, __ATOMIC_SEQ_CST) \
+                                    : __atomic_fetch_xor((unsigned int volatile *)Base, bit, __ATOMIC_SEQ_CST); \
+   return (old >> Offset) & 1; \
+}
+#define __buildbittesti64(x, y, z, a) unsigned char x(y volatile *Base, y Offset) \
+{ \
+   unsigned __int64 bit = 1ULL << Offset; \
+   unsigned __int64 old = (z[0] == 'o') ? __atomic_fetch_or((unsigned __int64 volatile *)Base, bit, __ATOMIC_SEQ_CST) \
+                        : (z[0] == 'b') ? __atomic_fetch_and((unsigned __int64 volatile *)Base, ~bit, __ATOMIC_SEQ_CST) \
+                                        : __atomic_fetch_xor((unsigned __int64 volatile *)Base, bit, __ATOMIC_SEQ_CST); \
    return (old >> Offset) & 1; \
 }
 #endif /* (defined(__x86_64__) && !defined(__arm64ec__)) || (defined(_AMD64_) && !defined(_ARM64EC_)) || defined(__i386__) || defined(_X86_) */
@@ -668,7 +685,7 @@ unsigned short _rotr16(unsigned short __X, unsigned char __C)
 #define __INTRINSIC_DEFINED__rotr16
 #endif /* __INTRINSIC_PROLOG */
 
-#if (defined(__x86_64__) && !defined(__arm64ec__)) || (defined(_AMD64_) && !defined(_ARM64EC_))
+#if (defined(__x86_64__) && !defined(__arm64ec__) && !defined(__rv64ec__)) || (defined(_AMD64_) && !defined(_ARM64EC_) && !defined(_RV64EC_))
 #if __INTRINSIC_PROLOG(__faststorefence)
 void __faststorefence(void);
 #if !__has_builtin(__faststorefence)
@@ -1194,7 +1211,7 @@ unsigned char _BitScanReverse(unsigned __LONG32 *Index, unsigned __LONG32 Mask)
 
 #endif /* defined(__arm__) || defined(_ARM_) */
 
-#if defined(__aarch64__) || defined(_ARM64_) || defined(__arm64ec__) || defined(_ARM64EC_)
+#if defined(__aarch64__) || defined(_ARM64_) || defined(__arm64ec__) || defined(_ARM64EC_) || defined(__rv64ec__) || defined(_RV64EC_)
 
 #if __INTRINSIC_PROLOG(_interlockedbittestandset)
 unsigned char _interlockedbittestandset(__LONG32 volatile *a, __LONG32 b);
@@ -1437,7 +1454,7 @@ unsigned char _BitScanReverse64(unsigned __LONG32 *Index, unsigned __int64 Mask)
 
 #endif /* defined(__aarch64__) || define(_ARM64_) || defined(__arm64ec__) || defined(_ARM64EC_) */
 
-#if defined(__arm__) || defined(_ARM_) || defined(__aarch64__) || defined(_ARM64_) || defined(__arm64ec__) || defined(_ARM64EC_)
+#if defined(__arm__) || defined(_ARM_) || defined(__aarch64__) || defined(_ARM64_) || defined(__arm64ec__) || defined(_ARM64EC_) || defined(__rv64ec__) || defined(_RV64EC_)
 
 #if __INTRINSIC_PROLOG(_bittest)
 unsigned char _bittest(const __LONG32 *__a, __LONG32 __b);
@@ -1495,7 +1512,7 @@ unsigned char _bittestandcomplement(__LONG32 *__a, __LONG32 __b)
 
 #endif /* defined(__arm__) || defined(_ARM_) || defined(__aarch64__) || defined(_ARM64_) || defined(__arm64ec__) || defined(_ARM64EC_) */
 
-#if defined(__aarch64__) || defined(_ARM64_) || defined(__arm64ec__) || defined(_ARM64EC_)
+#if defined(__aarch64__) || defined(_ARM64_) || defined(__arm64ec__) || defined(_ARM64EC_) || defined(__rv64ec__) || defined(_RV64EC_)
 
 #if __INTRINSIC_PROLOG(_bittest64)
 unsigned char _bittest64(const __int64 *__a, __int64 __b);
@@ -1837,7 +1854,7 @@ void *_InterlockedExchangePointer(void *volatile *Target,void *Value) {
 
 #endif /* defined(__x86_64__) || defined(_AMD64_) || defined(__i386__) || defined(_X86_) || defined(__arm__) || defined(_ARM_) || defined(__aarch64__) || defined(_ARM64_) */
 
-#if (defined(__x86_64__) && !defined(__arm64ec__)) || (defined(_AMD64_) && !defined(_ARM64EC_)) || defined(__i386__) || defined(_X86_)
+#if (defined(__x86_64__) && !defined(__arm64ec__) && !defined(__rv64ec__)) || (defined(_AMD64_) && !defined(_ARM64EC_) && !defined(_RV64EC_)) || defined(__i386__) || defined(_X86_)
 
 #if __INTRINSIC_PROLOG(__int2c)
 void __int2c(void);

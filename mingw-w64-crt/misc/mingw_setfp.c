@@ -14,6 +14,21 @@ static unsigned int get_mxcsr(void)
 #ifdef __arm64ec__
     extern NTSTATUS (*__os_arm64x_get_x64_information)(ULONG,void*,void*);
     __os_arm64x_get_x64_information( 0, &ret, NULL );
+#elif defined(__rv64ec__)
+    unsigned int fcsr;
+    __asm__ __volatile__( "frcsr %0" : "=r" (fcsr) );
+    ret = 0x1f80; /* all exceptions masked by default on RISC-V */
+    if (fcsr & 0x10) ret |= 0x01; /* NV -> IE */
+    if (fcsr & 0x08) ret |= 0x04; /* DZ -> ZE */
+    if (fcsr & 0x04) ret |= 0x08; /* OF -> OE */
+    if (fcsr & 0x02) ret |= 0x10; /* UF -> UE */
+    if (fcsr & 0x01) ret |= 0x20; /* NX -> PE */
+    switch ((fcsr >> 5) & 7) {
+    case 1: ret |= 0x6000; break; /* RTZ */
+    case 2: ret |= 0x2000; break; /* RDN */
+    case 3: ret |= 0x4000; break; /* RUP */
+    default: break;               /* RNE */
+    }
 #else
     __asm__ __volatile__( "stmxcsr %0" : "=m" (ret) );
 #endif
@@ -25,6 +40,20 @@ static void set_mxcsr( unsigned int val )
 #ifdef __arm64ec__
     extern NTSTATUS (*__os_arm64x_set_x64_information)(ULONG,ULONG_PTR,void*);
     __os_arm64x_set_x64_information( 0, val, NULL );
+#elif defined(__rv64ec__)
+    unsigned int fcsr = 0;
+    if (val & 0x01) fcsr |= 0x10; /* IE -> NV */
+    if (val & 0x04) fcsr |= 0x08; /* ZE -> DZ */
+    if (val & 0x08) fcsr |= 0x04; /* OE -> OF */
+    if (val & 0x10) fcsr |= 0x02; /* UE -> UF */
+    if (val & 0x20) fcsr |= 0x01; /* PE -> NX */
+    switch (val & 0x6000) {
+    case 0x6000: fcsr |= (1u << 5); break; /* RTZ */
+    case 0x2000: fcsr |= (2u << 5); break; /* RDN */
+    case 0x4000: fcsr |= (3u << 5); break; /* RUP */
+    default: break;                        /* RNE */
+    }
+    __asm__ __volatile__( "fscsr %0" : : "r" (fcsr) );
 #else
     __asm__ __volatile__( "ldmxcsr %0" : : "m" (val) );
 #endif
@@ -115,7 +144,7 @@ void __mingw_setfp_sse( unsigned int *cw, unsigned int cw_mask, unsigned int *sw
 void __mingw_setfp( unsigned int *cw, unsigned int cw_mask,
                     unsigned int *sw, unsigned int sw_mask )
 {
-#if defined(__arm64ec__)
+#if defined(__arm64ec__) || defined(__rv64ec__)
     __mingw_setfp_sse(cw, cw_mask, sw, sw_mask);
 #elif defined(__i386__) || defined(__x86_64__)
     unsigned long newcw = 0, newsw = 0;

@@ -174,6 +174,26 @@ AS_VAR_IF([enable_libarm64],[yes],[
   AS_IF([AS_VAR_TEST_SET([LIB32]) || AS_VAR_TEST_SET([LIB64]) || AS_VAR_TEST_SET([LIBARM32])],
     [AC_MSG_WARN([Building the runtime to use libarm64 with lib32, lib64 or libarm32 is unsupported.])])])
 
+AC_MSG_CHECKING([whether to build the WinRISCV64 libraries])
+AC_ARG_ENABLE([libriscv64],
+  [AS_HELP_STRING([--enable-libriscv64],
+    [Build the WinRISCV64 libraries])],
+  [],
+  [AS_CASE([$host_cpu],
+    [riscv64*],[enable_libriscv64=yes],
+    [*],[enable_libriscv64=no])
+  ])
+AC_MSG_RESULT([$enable_libriscv64])
+AS_CASE([$enable_libriscv64],
+  [no],[],
+  [yes],[AS_VAR_SET([LIBRISCV64])],
+  [AC_MSG_ERROR([invalid argument.  Must be either yes or no.])])
+AM_CONDITIONAL([LIBRISCV64], [AS_VAR_TEST_SET([LIBRISCV64])])
+
+AS_VAR_IF([enable_libriscv64],[yes],[
+  AS_IF([AS_VAR_TEST_SET([LIB32]) || AS_VAR_TEST_SET([LIB64]) || AS_VAR_TEST_SET([LIBARM32]) || AS_VAR_TEST_SET([LIBARM64])],
+    [AC_MSG_WARN([Building the runtime to use libriscv64 with lib32, lib64, libarm32 or libarm64 is unsupported.])])])
+
 AC_MSG_CHECKING([whether to build the ARM64X libraries])
 AC_ARG_ENABLE([arm64x],
   [AS_HELP_STRING([--enable-arm64x], [Enable hybrid ARM64X (ARM64 and ARM64EC) libraries])],
@@ -191,27 +211,38 @@ AS_CASE([$host_cpu],
     libx8664suffx=lib
     libx8632suffx=lib32
     libarm64suffx=libarm64
-    libarm32suffx=libarm32],
+    libarm32suffx=libarm32
+    libriscv64suffx=libriscv64],
   [i*86],[
     libx8664suffx=lib64
     libx8632suffx=lib
     libarm64suffx=libarm64
-    libarm32suffx=libarm32],
+    libarm32suffx=libarm32
+    libriscv64suffx=libriscv64],
   [aarch64* | arm64*],[
     libx8664suffx=libx8664
     libx8632suffx=libx8632
     libarm64suffx=lib
-    libarm32suffx=lib32],
+    libarm32suffx=lib32
+    libriscv64suffx=libriscv64],
   [armv7*],[
     libx8664suffx=libx8664
     libx8632suffx=libx8632
     libarm64suffx=lib64
-    libarm32suffx=lib],
+    libarm32suffx=lib
+    libriscv64suffx=libriscv64],
+  [riscv64*],[
+    libx8664suffx=libx8664
+    libx8632suffx=libx8632
+    libarm64suffx=libarm64
+    libarm32suffx=libarm32
+    libriscv64suffx=lib],
   [
     libx8664suffx=libx8664
     libx8632suffx=libx8632
     libarm64suffx=libarm64
-    libarm32suffx=libarm32]
+    libarm32suffx=libarm32
+    libriscv64suffx=libriscv64]
 )
 
 AS_VAR_IF([enable_w32api],[yes],[
@@ -219,14 +250,17 @@ AS_VAR_IF([enable_w32api],[yes],[
   libx8632suffx=$libx8632suffx/w32api
   libarm64suffx=$libarm64suffx/w32api
   libarm32suffx=$libarm32suffx/w32api
+  libriscv64suffx=$libriscv64suffx/w32api
 ])
 
 AC_SUBST([LIBX8664SUFFIXDIR],[$libx8664suffx])
 AC_SUBST([LIBX8632SUFFIXDIR],[$libx8632suffx])
 AC_SUBST([LIBARM64SUFFIXDIR],[$libarm64suffx])
 AC_SUBST([LIBARM32SUFFIXDIR],[$libarm32suffx])
+AC_SUBST([LIBRISCV64SUFFIXDIR],[$libriscv64suffx])
 
 AM_CONDITIONAL([ARM64EC],[test $host_cpu = arm64ec -o x$enable_arm64x = xyes])
+AM_CONDITIONAL([RV64EC],[test $host_cpu = riscv64])
 AS_CASE([$host_cpu],[x86_64 | i*86],[host_x86=yes],[host_x86=no])
 AM_CONDITIONAL([HOST_X86],[test $host_x86 = yes])
 
@@ -377,8 +411,11 @@ AC_MSG_CHECKING([whether the linker provides __ImageBase symbol])
 cat <<_ACEOF >conftest.$ac_ext
 extern unsigned char __ImageBase[[]];
 
-// Define a dummy call helper to satisfy the linker on ARM64EC
+// Define dummy call helpers to satisfy the linker on ARM64EC and RV64EC
 void *__os_arm64x_dispatch_ret = 0;
+void *__os_rv64x_dispatch_ret = 0;
+void *__os_rv64x_check_icall = 0;
+void *__os_rv64x_dispatch_call_no_redirect = 0;
 
 void __main(void) {
 }
@@ -469,6 +506,7 @@ AC_MSG_NOTICE([Configuration Options Summary:])
 AC_MSG_NOTICE([])
 AC_MSG_NOTICE([  WinARM32 runtime.....: $enable_libarm32])
 AC_MSG_NOTICE([  WinARM64 runtime.....: $enable_libarm64])
+AC_MSG_NOTICE([  WinRISCV64 runtime...: $enable_libriscv64])
 AC_MSG_NOTICE([  Win32 runtime........: $enable_lib32])
 AC_MSG_NOTICE([  Win64 runtime........: $enable_lib64])
 AC_MSG_NOTICE([  C Warning Flags......: $ADD_C_ONLY_WARNING_FLAGS])

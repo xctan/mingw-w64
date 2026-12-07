@@ -19,7 +19,7 @@
 #define F_X86_NATIVE(x) x
 #define F_NON_I386(x) x
 #define F_NON_ARM64(x) x
-#if defined(__arm64ec__)
+#if defined(__arm64ec__) || defined(__rv64ec__)
 #define F_ARM_ANY(x) x
 #undef F_X86_NATIVE
 #endif

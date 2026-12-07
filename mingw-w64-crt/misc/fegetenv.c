@@ -12,7 +12,7 @@
 
 int fegetenv(fenv_t *env)
 {
-#if defined(__i386__) || (defined(__x86_64__) && !defined(__arm64ec__))
+#if defined(__i386__) || (defined(__x86_64__) && !defined(__arm64ec__) && !defined(__rv64ec__))
     unsigned int x87, sse = 0;
     __mingw_control87_2(0, 0, &x87, &sse);
     env->_Fe_ctl = fenv_encode(x87, sse);

@@ -172,7 +172,7 @@
  * Native x64, not arm64ec.
  * Support for x64 is only available since Windows Server 2003 SP1 / XP x64.
  */
-#elif defined(_M_X64) && !defined(_M_ARM64EC)
+#elif defined(_M_X64) && !defined(_M_ARM64EC) && !defined(_M_RV64EC)
 
 #if defined(WINPTHREADS_WINNT) && WINPTHREADS_WINNT < WINPTHREADS_WINNT_2003
 #undef WINPTHREADS_WINNT
@@ -206,7 +206,7 @@
 /**
  * Support for arm64 and arm64ec is available since Windows 10.
  */
-#elif defined(_M_ARM64) || defined(_M_ARM64EC)
+#elif defined(_M_ARM64) || defined(_M_ARM64EC) || defined(_M_RV64EC)
 
 #if defined(WINPTHREADS_WINNT) && WINPTHREADS_WINNT < WINPTHREADS_WINNT_WIN10
 #undef WINPTHREADS_WINNT

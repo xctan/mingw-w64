@@ -262,14 +262,14 @@ static inline BOOL fenv_decode(unsigned long enc, unsigned int *x, unsigned int 
 void __mingw_setfp( unsigned int *cw, unsigned int cw_mask, unsigned int *sw, unsigned int sw_mask );
 void __mingw_setfp_sse( unsigned int *cw, unsigned int cw_mask, unsigned int *sw, unsigned int sw_mask );
 unsigned int __mingw_controlfp(unsigned int newval, unsigned int mask);
-#if defined(__i386__) || (defined(__x86_64__) && !defined(__arm64ec__))
+#if defined(__i386__) || (defined(__x86_64__) && !defined(__arm64ec__) && !defined(__rv64ec__))
 int __mingw_control87_2(unsigned int, unsigned int, unsigned int *, unsigned int *);
 #endif
 
 static inline unsigned int __mingw_statusfp(void)
 {
     unsigned int flags = 0;
-#if defined(__i386__) || (defined(__x86_64__) && !defined(__arm64ec__))
+#if defined(__i386__) || (defined(__x86_64__) && !defined(__arm64ec__) && !defined(__rv64ec__))
     unsigned int x86_sw, sse2_sw = 0;
     __mingw_setfp(NULL, 0, &x86_sw, 0);
     if (__mingw_has_sse())

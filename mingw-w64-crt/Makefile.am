@@ -25,6 +25,7 @@ AM_CCASFLAGS=@CFGUARD_CFLAGS@
 CPPFLAGSARM32=$(AM_CPPFLAGS) -mfpu=vfpv3
 CPPFLAGSARM64=$(AM_CPPFLAGS)
 CPPFLAGSARM64EC=$(AM_CPPFLAGS) -target arm64ec-windows-gnu
+CPPFLAGSRISCV64=$(AM_CPPFLAGS)
 if ARM64X
     AM_CFLAGS += -marm64x
     AM_CXXFLAGS += -marm64x
@@ -39,10 +40,12 @@ if ARM64EC
 else
     DLLTOOLFLAGSARM64=-m arm64
 endif
+DLLTOOLFLAGSRISCV64=-m riscv64
 DLLTOOLFLAGS32=--as-flags=--32 -m i386
 DLLTOOLFLAGS64=--as-flags=--64 -m i386:x86-64
 DTDEFARM32=$(DLLTOOL) $(DLLTOOLFLAGSARM32) $(AM_DLLTOOLFLAGS) --input-def
 DTDEFARM64=$(DLLTOOL) $(DLLTOOLFLAGSARM64) $(AM_DLLTOOLFLAGS) --input-def
+DTDEFRISCV64=$(DLLTOOL) $(DLLTOOLFLAGSRISCV64) $(AM_DLLTOOLFLAGS) --input-def
 DTDEF32=$(DLLTOOL) $(DLLTOOLFLAGS32) $(AM_DLLTOOLFLAGS) --input-def
 DTDEF64=$(DLLTOOL) $(DLLTOOLFLAGS64) $(AM_DLLTOOLFLAGS) --input-def
 if DLLTOOL_HAS_TEMP_PREFIX
@@ -53,10 +56,12 @@ if DELAY_IMPORT_LIBS
 endif
 DTLIBARM32=$(DTDEFARM32) $(top_srcdir)/`echo $@ | $(SED) 's|/lib|/|;s|\.a|.def|'`
 DTLIBARM64=$(DTDEFARM64) $(top_srcdir)/`echo $@ | $(SED) 's|/lib|/|;s|\.a|.def|'`
+DTLIBRISCV64=$(DTDEFRISCV64) $(top_srcdir)/`echo $@ | $(SED) 's|/lib|/|;s|\.a|.def|'`
 DTLIB32=$(DTDEF32) $(top_srcdir)/`echo $@ | $(SED) 's|/lib|/|;s|\.a|.def|'`
 DTLIB64=$(DTDEF64) $(top_srcdir)/`echo $@ | $(SED) 's|/lib|/|;s|\.a|.def|'`
 LDFLAGSARM32= -L$(top_builddir)/libarm32
 LDFLAGSARM64= -L$(top_builddir)/libarm64
+LDFLAGSRISCV64= -L$(top_builddir)/libriscv64
 LDFLAGS32=-m32 -L$(top_builddir)/lib32
 LDFLAGS64=-m64 -L$(top_builddir)/lib64
 extra_include=-I$(top_srcdir)/include
@@ -334,6 +339,11 @@ src_msvcrt_commonarm64=\
   $(src_msvcrt_common) \
   $(src_msvcrt_common_add_arm64)
 
+# Files included in all libmsvcr*.a on riscv64
+src_msvcrt_commonriscv64=\
+  $(src_msvcrt_common) \
+  $(src_msvcrt_common_add_arm)
+
 src_msvcrt_add_vscanf=\
   stdio/scanf2-argcount-char.c \
   stdio/scanf2-argcount-wchar.c \
@@ -582,6 +592,11 @@ src_ucrtbasearm64=\
 if ARM64EC
 src_ucrtbasearm64+=math/fabsf.c
 endif
+
+# Files included in libucrt*.a on riscv64
+src_ucrtbaseriscv64=\
+  $(src_ucrtbase) \
+  math/fabsf.c
 
 # Files included in libmsvcrt-os.a (for msvcrt.dll) on x86_32
 src_msvcrt32=\
@@ -902,6 +917,97 @@ if ARM64EC
 src_msvcrtarm64+=math/fabsf.c
 src_msvcrtarm64_x64=libarm64/stdio/scanf.x86_64.o
 endif
+
+# Files included in libmsvcrt-os.a (for msvcrt.dll) on riscv64
+src_msvcrtriscv64=\
+  $(src_msvcrt) \
+  ctype/__p__pctype.c \
+  ctype/__p__pwctype.c \
+  math/arm-common/acosh.c \
+  math/arm-common/acoshf.c \
+  math/arm-common/acoshl.c \
+  math/arm-common/asinh.c \
+  math/arm-common/asinhf.c \
+  math/arm-common/asinhl.c \
+  math/arm-common/atanh.c \
+  math/arm-common/atanhf.c \
+  math/arm-common/atanhl.c \
+  math/arm-common/copysignl.c \
+  math/arm-common/exp2.c \
+  math/arm-common/exp2f.c \
+  math/arm-common/exp2l.c \
+  math/arm-common/expm1.c \
+  math/arm-common/expm1f.c \
+  math/arm-common/expm1l.c \
+  math/arm-common/ilogb.c \
+  math/arm-common/ilogbf.c \
+  math/arm-common/ilogbl.c \
+  math/arm-common/log1p.c \
+  math/arm-common/log1pf.c \
+  math/arm-common/log1pl.c \
+  math/arm-common/log2.c \
+  math/arm-common/logb.c \
+  math/arm-common/logbf.c \
+  math/arm-common/logbl.c \
+  math/arm-common/pow.c \
+  math/arm-common/powf.c \
+  math/arm-common/powl.c \
+  math/arm-common/remainder.c \
+  math/arm-common/remainderf.c \
+  math/arm-common/remainderl.c \
+  math/arm-common/remquol.c \
+  math/arm-common/s_remquo.c \
+  math/arm-common/s_remquof.c \
+  math/arm-common/scalbn.c \
+  math/riscv64/nearbyint.c \
+  math/riscv64/nearbyintf.c \
+  math/riscv64/nearbyintl.c \
+  math/riscv64/trunc.c \
+  math/riscv64/truncf.c \
+  math/fabsf.c \
+  misc/__p___argc.c \
+  misc/__p___argv.c \
+  misc/__p___wargv.c \
+  misc/__p___mb_cur_max.c \
+  misc/__p___initenv.c \
+  misc/__p___winitenv.c \
+  misc/__p__acmdln.c \
+  misc/__p__commode.c \
+  misc/__p__fmode.c \
+  misc/__p__mbcasemap.c \
+  misc/__p__mbctype.c \
+  misc/__p__osplatform_emul.c \
+  misc/__p__osver.c \
+  misc/__p__pgmptr.c \
+  misc/__p__wcmdln.c \
+  misc/__p__winmajor.c \
+  misc/__p__winminor.c \
+  misc/__p__winver.c \
+  misc/__p__wpgmptr.c \
+  misc/__timezone.c \
+  misc/__tzname.c \
+  misc/_getpid.c \
+  misc/__initenv.c \
+  misc/__winitenv.c \
+  secapi/msvcrt_arm_wcstok_s.c \
+  stdio/_findfirst32.c \
+  stdio/_findfirst32i64.c \
+  stdio/_findnext32.c \
+  stdio/_findnext32i64.c \
+  stdio/_fstat32.c \
+  stdio/_fstat32i64.c \
+  stdio/_setmaxstdio.c \
+  stdio/_stat32.c \
+  stdio/_stat32i64.c \
+  stdio/_wfindfirst32.c \
+  stdio/_wfindfirst32i64.c \
+  stdio/_wfindnext32.c \
+  stdio/_wfindnext32i64.c \
+  stdio/_wstat32.c \
+  stdio/_wstat32i64.c \
+  stdio/gets.c \
+  stdio/scanf.S \
+  string/msvcr80plus_wcstok.c
 
 src_pre_msvcrt20=\
   ctype/__p__pctype.c \
@@ -1429,6 +1535,17 @@ src_libmingwexarm64+=crt/arm64ec_icall.S crt/chpe.S
 src_libmingwexarm64_x64=libarm64/cfguard/guard_dispatch.x86_64.o
 endif
 
+# these only go into the RISCV64 (RV64EC) version:
+src_libmingwexriscv64=\
+  math/sincos.c \
+  math/sincosf.c \
+  math/arm-common/sincosl.c \
+  math/riscv64/rint.c       math/riscv64/rintf.c \
+  math/arm-common/ldexpl.c \
+  crt/rv64ec_icall.S \
+  crt/chpe.S
+src_libmingwexriscv64_x64=libriscv64/cfguard/guard_dispatch.x86_64.o
+
 # These intrinsics are target independent:
 src_intrincs= \
   intrincs/__movsb.c        intrincs/__movsd.c        intrincs/__movsw.c         intrincs/__stosb.c       intrincs/__stosd.c        \
@@ -1468,6 +1585,9 @@ src_intrincsarm32=
 
 # these only go into the ARM64 version:
 src_intrincsarm64=
+
+# these only go into the RISCV64 version:
+src_intrincsriscv64=
 
 if LIB32
 #########
@@ -2942,6 +3062,299 @@ endif
 
 endif
 # End ARM 64-bit runtime
+# ##########
+
+if LIBRISCV64
+#########
+# Compiling RISC-V 64-bit (RV64EC) runtime
+#
+
+libriscv64dir=$(prefix)/@LIBRISCV64SUFFIXDIR@
+crt64dir=$(libriscv64dir)
+winrt64dir=$(libriscv64dir)
+dx64dir=$(libriscv64dir)
+
+if !W32API
+crt64_DATA = \
+  libriscv64/crt1.o    libriscv64/crt2.o     libriscv64/crt1u.o   libriscv64/crt2u.o    libriscv64/dllcrt1.o    libriscv64/dllcrt2.o \
+  libriscv64/txtmode.o libriscv64/binmode.o libriscv64/crtbegin.o libriscv64/crtend.o \
+  libriscv64/gcrt0.o   libriscv64/gcrt1.o    libriscv64/gcrt2.o   libriscv64/CRT_glob.o libriscv64/CRT_noglob.o
+else
+crt64_DATA =
+endif
+
+COMPILE64=$(COMPILE) $(CPPFLAGSRISCV64) $(extra_include) -D_SYSCRT=1
+libriscv64/crt1.o: crt/crtexe.c
+	$(AM_V_CC)$(COMPILE64) -c $< -o $@
+libriscv64/crt2.o: libriscv64/crt1.o
+	$(AM_V_GEN)cp $< $@
+libriscv64/crt1u.o: crt/ucrtexe.c
+	$(AM_V_CC)$(COMPILE64) -c $< -o $@
+libriscv64/crt2u.o: libriscv64/crt1u.o
+	$(AM_V_GEN)cp $< $@
+libriscv64/dllcrt1.o: crt/crtdll.c
+	$(AM_V_CC)$(COMPILE64) -c $< -o $@
+libriscv64/dllcrt2.o: libriscv64/dllcrt1.o
+	$(AM_V_GEN)cp $< $@
+
+libriscv64/gcrt0.o: profile/gcrt0.c
+	$(AM_V_CC)$(COMPILE) $(CPPFLAGSRISCV64) -c $< -o $@
+libriscv64/gcrt1.o: libriscv64/gcrt0.o
+	$(AM_V_GEN)cp $< $@
+libriscv64/gcrt2.o: libriscv64/gcrt0.o
+	$(AM_V_GEN)cp $< $@
+
+libriscv64/%.o: crt/%.c
+	$(AM_V_CC)$(COMPILE) $(CPPFLAGSRISCV64) -c $< -o $@
+
+libriscv64/%.x86_64.o: %.S
+	$(AM_V_CC)$(MKDIR_P) $(@D) && $(CC) $(COMMON_CFLAGS) $(CPPFLAGSRISCV64) -target x86_64-windows-gnu -c $< -o $@
+
+libriscv64_LIBRARIES = libriscv64/libkernel32.a
+libriscv64_libkernel32_a_SOURCES = $(src_intrincs) $(src_intrincsriscv64) lib-common/kernel32.def.in
+libriscv64_libkernel32_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(extra_include)
+EXTRA_libriscv64_libkernel32_a_DEPENDENCIES=libriscv64/kernel32.gen.def
+libriscv64_libkernel32_a_AR = $(DTDEFRISCV64) libriscv64/kernel32.gen.def && $(AR) $(ARFLAGS)
+
+libriscv64_DATA =
+if !W32API
+libriscv64_DATA += libriscv64/libmsvcrt.a
+libriscv64/libmsvcrt.a: libriscv64/@MSVCRT_LIB@
+	$(AM_V_GEN)cp $< $@
+
+libriscv64_DATA += libriscv64/libmsvcrt-os.a
+libriscv64/libmsvcrt-os.a: lib-common/msvcrt-os.mri libriscv64/libmsvcrt_def.a libriscv64/libmsvcrt_common.a libriscv64/libmsvcrt_extra.a
+	$(AM_V_GEN)cd $(dir $@) && $(AR) -M < $(abspath $<)
+endif
+
+libriscv64_LIBRARIES += libriscv64/libbits.a
+libriscv64_libbits_a_SOURCES = $(src_libbits)
+libriscv64_libbits_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(sysincludes)
+
+libriscv64_LIBRARIES += libriscv64/libshell32.a
+libriscv64_libshell32_a_SOURCES = $(src_libshell32)
+libriscv64_libshell32_a_AR = $(DTDEFRISCV64) $(top_srcdir)/lib-common/shell32.def && $(AR) $(ARFLAGS)
+libriscv64_libshell32_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(sysincludes)
+
+libriscv64_LIBRARIES += libriscv64/libdinput.a
+libriscv64_libdinput_a_SOURCES = $(src_libdinput)
+libriscv64_libdinput_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(sysincludes)
+libriscv64_libdinput_a_AR = $(DTDEFRISCV64) $(top_srcdir)/lib-common/dinput.def && $(AR) $(ARFLAGS)
+
+libriscv64_LIBRARIES += libriscv64/libdinput8.a
+libriscv64_libdinput8_a_SOURCES = $(src_libdinput8)
+libriscv64_libdinput8_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(sysincludes)
+libriscv64_libdinput8_a_AR = $(DTDEFRISCV64) $(top_srcdir)/lib-common/dinput8.def && $(AR) $(ARFLAGS)
+
+libriscv64_LIBRARIES += libriscv64/libdmoguids.a
+libriscv64_libdmoguids_a_SOURCES = $(src_libdmoguids)
+libriscv64_libdmoguids_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(sysincludes)
+
+libriscv64_LIBRARIES += libriscv64/libdxerr8.a
+libriscv64_libdxerr8_a_SOURCES = $(src_libdxerr8)
+libriscv64_libdxerr8_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(sysincludes)
+
+libriscv64_LIBRARIES += libriscv64/libdxerr9.a
+libriscv64_libdxerr9_a_SOURCES = $(src_libdxerr9)
+libriscv64_libdxerr9_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(sysincludes)
+
+libriscv64_LIBRARIES += libriscv64/libmsxml2.a
+libriscv64_libmsxml2_a_SOURCES = $(src_libmsxml2)
+libriscv64_libmsxml2_a_CPPFLAGS = $(CPPFLAGSRISCV64) $(sysincludes)
+
+libriscv64_LIBRARIES += libriscv64/libmsxml6.a
+libriscv64_libmsxml6_a_SOURCES = $(src_libmsxml6)
+libriscv64_libmsxml6_a_CPPFLAGS = $(CPPFLAGSRISCV64) $(sysincludes)
+
+libriscv64_LIBRARIES += libriscv64/libmfuuid.a
+libriscv64_libmfuuid_a_SOURCES = $(src_libmfuuid)
+libriscv64_libmfuuid_a_CPPFLAGS = $(CPPFLAGSRISCV64) $(sysincludes)
+
+libriscv64_LIBRARIES += libriscv64/libamstrmid.a
+libriscv64_libamstrmid_a_SOURCES = $(src_libamstrmid)
+libriscv64_libamstrmid_a_CPPFLAGS = $(CPPFLAGSRISCV64) $(sysincludes)
+
+libriscv64_LIBRARIES += libriscv64/libwmcodecdspuuid.a
+libriscv64_libwmcodecdspuuid_a_SOURCES = $(src_libwmcodecdspuuid)
+libriscv64_libwmcodecdspuuid_a_CPPFLAGS = $(CPPFLAGSRISCV64) $(sysincludes)
+
+libriscv64_LIBRARIES += libriscv64/libwindowscodecs.a
+libriscv64_libwindowscodecs_a_SOURCES = $(src_libwindowscodecs)
+libriscv64_libwindowscodecs_a_CPPFLAGS = $(CPPFLAGSRISCV64) $(sysincludes)
+libriscv64_libwindowscodecs_a_AR = $(DTDEFRISCV64) $(top_srcdir)/lib-common/windowscodecs.def && $(AR) $(ARFLAGS)
+
+libriscv64_LIBRARIES += libriscv64/libwbemuuid.a
+libriscv64_libwbemuuid_a_SOURCES = $(src_libwbemuuid)
+libriscv64_libwbemuuid_a_CPPFLAGS = $(CPPFLAGSRISCV64) $(sysincludes)
+
+libriscv64_LIBRARIES += libriscv64/libdxguid.a
+libriscv64_libdxguid_a_SOURCES = $(src_libdxguid)
+libriscv64_libdxguid_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(sysincludes)
+
+libriscv64_LIBRARIES += libriscv64/libksuser.a
+libriscv64_libksuser_a_SOURCES = $(src_libksuser)
+libriscv64_libksuser_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(sysincludes)
+libriscv64_libksuser_a_AR = $(DTDEFRISCV64) $(top_srcdir)/lib-common/ksuser.def && $(AR) $(ARFLAGS)
+
+libriscv64_LIBRARIES += libriscv64/libksguid.a
+libriscv64_libksguid_a_SOURCES = $(src_libksguid)
+libriscv64_libksguid_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(sysincludes)
+
+libriscv64_LIBRARIES += libriscv64/liblocationapi.a
+libriscv64_liblocationapi_a_SOURCES = $(src_liblocationapi)
+libriscv64_liblocationapi_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(sysincludes)
+
+libriscv64_LIBRARIES += libriscv64/libsensorsapi.a
+libriscv64_libsensorsapi_a_SOURCES = $(src_libsensorsapi)
+libriscv64_libsensorsapi_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(sysincludes)
+
+libriscv64_LIBRARIES += libriscv64/libsapi.a
+libriscv64_libsapi_a_SOURCES = $(src_libsapi)
+libriscv64_libsapi_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(sysincludes)
+
+libriscv64_LIBRARIES += libriscv64/libportabledeviceguids.a
+libriscv64_libportabledeviceguids_a_SOURCES = $(src_libportabledeviceguids)
+libriscv64_libportabledeviceguids_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(sysincludes)
+
+libriscv64_LIBRARIES += libriscv64/libscrnsave.a
+libriscv64_libscrnsave_a_SOURCES = $(src_libscrnsave)
+libriscv64_libscrnsave_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(sysincludes)
+
+libriscv64_LIBRARIES += libriscv64/libscrnsavw.a
+libriscv64_libscrnsavw_a_SOURCES = $(src_libscrnsavw)
+libriscv64_libscrnsavw_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(sysincludes)
+libriscv64_libscrnsavw_a_CFLAGS = $(AM_CFLAGS) -DUNICODE
+
+libriscv64_LIBRARIES += libriscv64/libstrmiids.a
+libriscv64_libstrmiids_a_SOURCES = $(src_libstrmiids)
+libriscv64_libstrmiids_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(sysincludes)
+
+libriscv64_LIBRARIES += libriscv64/libuuid.a
+libriscv64_libuuid_a_SOURCES = $(src_libuuid)
+libriscv64_libuuid_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(sysincludes)
+
+libriscv64_LIBRARIES += libriscv64/libwiaguid.a
+libriscv64_libwiaguid_a_SOURCES = $(src_libwiaguid)
+libriscv64_libwiaguid_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(sysincludes)
+
+libriscv64_LIBRARIES += libriscv64/libgdiplus.a
+libriscv64_libgdiplus_a_SOURCES = $(src_libgdiplus)
+libriscv64_libgdiplus_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(sysincludes)
+libriscv64_libgdiplus_a_AR = $(DTDEFRISCV64) $(top_srcdir)/lib-common/gdiplus.def && $(AR) $(ARFLAGS)
+
+libriscv64_LIBRARIES += libriscv64/libws2_32.a
+libriscv64_libws2_32_a_SOURCES = $(src_libws2_32) lib-common/ws2_32.def.in
+libriscv64_libws2_32_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(sysincludes)
+EXTRA_libriscv64_libws2_32_a_DEPENDENCIES = libriscv64/ws2_32.gen.def
+libriscv64_libws2_32_a_AR = $(DTDEFRISCV64) libriscv64/ws2_32.gen.def && $(AR) $(ARFLAGS)
+
+libriscv64_LIBRARIES += libriscv64/libadsiid.a
+libriscv64_libadsiid_a_SOURCES = $(src_adsiid)
+libriscv64_libadsiid_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(sysincludes)
+
+libriscv64_LIBRARIES += libriscv64/libdloadhelper.a
+libriscv64_libdloadhelper_a_SOURCES = $(src_libdloadhelper)
+libriscv64_libdloadhelper_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(sysincludes)
+
+if !W32API
+libriscv64_LIBRARIES += libriscv64/libdelayimp.a
+libriscv64_libdelayimp_a_SOURCES =
+
+libriscv64_LIBRARIES += libriscv64/libm.a
+nodist_libriscv64_libm_a_SOURCES = $(src_libm)
+libriscv64_libm_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(sysincludes)
+
+libriscv64_LIBRARIES += libriscv64/libmingw32.a
+libriscv64_libmingw32_a_CPPFLAGS=$(CPPFLAGSRISCV64) -D_SYSCRT=1 $(extra_include)
+libriscv64_libmingw32_a_SOURCES = $(src_libmingw32)
+
+libriscv64_LIBRARIES += libriscv64/libmingwex.a
+libriscv64_libmingwex_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(extra_include)
+libriscv64_libmingwex_a_SOURCES = $(src_libmingwex) $(src_libmingwexriscv64) $(src_dfp_math)
+libriscv64_libmingwex_a_LIBADD=$(src_libmingwexriscv64_x64)
+
+libriscv64_LIBRARIES += libriscv64/libmoldname.a
+libriscv64_libmoldname_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(extra_include)
+libriscv64_libmoldname_a_SOURCES = $(src_libm)
+
+libriscv64_LIBRARIES += libriscv64/libmingwthrd.a
+libriscv64_libmingwthrd_a_SOURCES = $(src_libmingwthrd)
+libriscv64_libmingwthrd_a_CPPFLAGS=$(CPPFLAGSRISCV64) $(sysincludes)
+
+riscv64_processed_defs = libriscv64/msvcrt.gen.def libriscv64/ucrtbase.gen.def libriscv64/ucrtbased.gen.def \
+	libriscv64/advapi32.gen.def libriscv64/clbcatq.gen.def libriscv64/kernel32.gen.def libriscv64/ole32.gen.def \
+	libriscv64/oleaut32.gen.def libriscv64/user32.gen.def libriscv64/winhvplatform.gen.def libriscv64/ws2_32.gen.def \
+	libriscv64/api-ms-win-crt-math-l1-1-0.gen.def libriscv64/api-ms-win-crt-private-l1-1-0.gen.def \
+	libriscv64/api-ms-win-crt-runtime-l1-1-0.gen.def libriscv64/api-ms-win-crt-filesystem-l1-1-0.gen.def \
+	libriscv64/api-ms-win-crt-time-l1-1-0.gen.def libriscv64/api-ms-win-crt-convert-l1-1-0.gen.def \
+	libriscv64/vcruntime140.gen.def libriscv64/vcruntime140d.gen.def libriscv64/vcruntime140_app.gen.def \
+	libriscv64/vcruntime140_threads.gen.def libriscv64/vcruntime140_threadsd.gen.def libriscv64/vcruntime140_threads_app.gen.def \
+	libriscv64/ntdll.gen.def libriscv64/ntdllcrt.gen.def
+
+processed_defs += $(riscv64_processed_defs)
+
+endif
+
+include libriscv64/Makefile.am
+
+if !W32API
+libriscv64_DATA += libriscv64/libucrtbase.a
+libriscv64/libucrtbase.a: lib-common/ucrtbase.mri libriscv64/libucrtbase_def.a libriscv64/libucrt_extra.a
+	$(AM_V_GEN)cd $(dir $@) && $(AR) -M < $(abspath $<)
+
+libriscv64_DATA += libriscv64/libucrtbased.a
+libriscv64/libucrtbased.a: lib-common/ucrtbased.mri libriscv64/libucrtbased_def.a libriscv64/libucrt_extra.a
+	$(AM_V_GEN)cd $(dir $@) && $(AR) -M < $(abspath $<)
+
+libriscv64_DATA += libriscv64/libucrt.a libriscv64/libucrtapp.a libriscv64/libucrt_vcruntime140.a
+noinst_LIBRARIES += libriscv64/libmsvcrt_common.a libriscv64/libmsvcrt_extra.a libriscv64/libucrt_extra.a libriscv64/libucrtapp_extra.a
+libriscv64_libmsvcrt_common_a_SOURCES = $(src_msvcrt_commonriscv64)
+libriscv64_libmsvcrt_common_a_CPPFLAGS=$(CPPFLAGSRISCV64) -D__LIBMSVCRT__ $(extra_include) $(sysincludes)
+libriscv64_libmsvcrt_extra_a_SOURCES = $(src_msvcrtriscv64)
+libriscv64_libmsvcrt_extra_a_CPPFLAGS=$(CPPFLAGSRISCV64) -D__LIBMSVCRT__ -D__LIBMSVCRT_OS__ $(extra_include) $(sysincludes)
+libriscv64_libucrt_extra_a_SOURCES = $(src_ucrtbaseriscv64)
+libriscv64_libucrt_extra_a_CPPFLAGS=$(CPPFLAGSRISCV64) -D__LIBMSVCRT__ $(extra_include) $(sysincludes)
+libriscv64_libucrtapp_extra_a_SOURCES = $(src_ucrtapp)
+libriscv64_libucrtapp_extra_a_CPPFLAGS=$(CPPFLAGSRISCV64) -D__LIBMSVCRT__ $(extra_include) $(sysincludes)
+
+libriscv64_DATA += libriscv64/libvcruntime140.a
+libriscv64_DATA += libriscv64/libvcruntime140d.a
+libriscv64_DATA += libriscv64/libvcruntime140_app.a
+libriscv64_DATA += libriscv64/libvcruntime140_threads.a
+libriscv64_DATA += libriscv64/libvcruntime140_threadsd.a
+libriscv64_DATA += libriscv64/libvcruntime140_threads_app.a
+endif
+
+dx64_DATA =
+dx64_DATA += libriscv64/libxinput.a
+dx64_DATA += libriscv64/libd3dcompiler.a
+
+libriscv64/lib%.a: libriscv64/%.def
+	$(AM_V_GEN)$(DTDEFRISCV64) $<
+
+libriscv64/lib%.a: lib-common/%.def
+	$(AM_V_GEN)$(DTDEFRISCV64) $<
+
+libriscv64/lib%_def.a: lib-common/%.def
+	$(AM_V_GEN)$(DTDEFRISCV64) $<
+
+libriscv64/lib%.a: libriscv64/%.gen.def
+	$(AM_V_GEN)$(DTDEFRISCV64) $<
+
+libriscv64/lib%_def.a: libriscv64/%.def
+	$(AM_V_GEN)$(DTDEFRISCV64) $<
+
+libriscv64/lib%_def.a: libriscv64/%.gen.def
+	$(AM_V_GEN)$(DTDEFRISCV64) $<
+
+libriscv64/libxinput.a: lib-common/xinput1_4.def
+	$(AM_V_GEN)$(DTDEFRISCV64) $<
+
+libriscv64/libd3dcompiler.a: lib-common/d3dcompiler_47.def
+	$(AM_V_GEN)$(DTDEFRISCV64) $<
+
+endif
+# End RISC-V 64-bit (RV64EC) runtime
 # ##########
 
 %/libmincore.a: lib-common/mincore.mri \
@@ -4561,7 +4974,7 @@ endif
 
 # The same as libucrt.a above, but without the -private lib and with vcruntime140 + vcruntime140_threads lib (for non-arm32)
 libarm32/libucrt_vcruntime140.a: %/libucrt_vcruntime140.a: libarm32/ucrt_vcruntime140.mri %/libucrt_common.a %/libvcruntime140.a
-lib32/libucrt_vcruntime140.a lib64/libucrt_vcruntime140.a libarm64/libucrt_vcruntime140.a: %/libucrt_vcruntime140.a: lib-common/ucrt_vcruntime140.mri %/libucrt_common.a %/libvcruntime140.a %/libvcruntime140_threads.a
+lib32/libucrt_vcruntime140.a lib64/libucrt_vcruntime140.a libarm64/libucrt_vcruntime140.a libriscv64/libucrt_vcruntime140.a: %/libucrt_vcruntime140.a: lib-common/ucrt_vcruntime140.mri %/libucrt_common.a %/libvcruntime140.a %/libvcruntime140_threads.a
 %/libucrt_vcruntime140.a:
 	$(AM_V_at)rm -f $@
 	$(AM_V_GEN)cd $(dir $@) && $(AR) -M < $(abspath $<)
@@ -4582,6 +4995,9 @@ libarm64/%.gen.def: libarm64/%.def.in
 libarm64/%.arm64ec.def: libarm64/%.def.in
 	$(AM_V_GEN)$(MKDIR_P) $(@D) && $(CPP) -x c $(CPPFLAGSARM64EC) $< -Wp,-w -P -I$(top_srcdir)/def-include > $@
 
+libriscv64/%.gen.def: libriscv64/%.def.in
+	$(AM_V_GEN)$(MKDIR_P) $(@D) && $(CPP) -x c $(CPPFLAGSRISCV64) $< -Wp,-w -P -I$(top_srcdir)/def-include > $@
+
 lib32/%.def: lib-common/%.def.in
 	$(AM_V_GEN)$(MKDIR_P) $(@D) && $(CPP) -x c $(CPPFLAGS32) $< -Wp,-w -P -I$(top_srcdir)/def-include > $@
 
@@ -4596,6 +5012,9 @@ libarm64/%.gen.def: lib-common/%.def.in
 
 libarm64/%.arm64ec.def: lib-common/%.def.in
 	$(AM_V_GEN)$(MKDIR_P) $(@D) && $(CPP) -x c $(CPPFLAGSARM64EC) $< -Wp,-w -P -I$(top_srcdir)/def-include | sed -E 's/^([^ ]+)@[0-9]+( |\r?$$)/\1\2/' > $@
+
+libriscv64/%.gen.def: lib-common/%.def.in
+	$(AM_V_GEN)$(MKDIR_P) $(@D) && $(CPP) -x c $(CPPFLAGSRISCV64) $< -Wp,-w -P -I$(top_srcdir)/def-include | sed -E 's/^([^ ]+)@[0-9]+( |\r?$$)/\1\2/' > $@
 
 # Don't compile these, but install as is:
 #
@@ -4662,4 +5081,4 @@ dist-hook:
 SUBDIRS = . testcases
 
 # Don't delete the implicit intermediate files after building.
-.PRECIOUS: lib32/lib%.a lib32/%.def lib64/lib%.a lib64/%.def libarm32/lib%.a libarm32/%.def libarm64/lib%.a libarm64/%.def
+.PRECIOUS: lib32/lib%.a lib32/%.def lib64/lib%.a lib64/%.def libarm32/lib%.a libarm32/%.def libarm64/lib%.a libarm64/%.def libriscv64/lib%.a libriscv64/%.def

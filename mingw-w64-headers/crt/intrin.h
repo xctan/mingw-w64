@@ -52,7 +52,7 @@
 #endif
 
 #if defined(__GNUC__) && \
-   (defined(__i386__) || (defined(__x86_64__) && !defined(__arm64ec__)))
+   (defined(__i386__) || (defined(__x86_64__) && !defined(__arm64ec__) && !defined(__rv64ec__)))
 #ifndef _MM_MALLOC_H_INCLUDED
 #include <stdlib.h>
 #include <errno.h>
@@ -97,7 +97,7 @@ typedef union __m128i { char v[16]; } __m128i;
 #endif
 #endif
 
-#if (defined(_X86_) || (defined(__x86_64) && !defined(__arm64ec__)))
+#if (defined(_X86_) || (defined(__x86_64) && !defined(__arm64ec__) && !defined(__rv64ec__)))
 
 #if defined(__MMX__) || defined(__MINGW_FORCE_SYS_INTRINS)
 _CRT_BEGIN_C_HEADER
@@ -155,7 +155,7 @@ _CRT_END_C_HEADER
 #define __MACHINEIA32 __MACHINEZ
 #endif
 
-#if !(defined(_X86_) || defined(__x86_64) || defined(__ia64__)) || defined(__arm64ec__)
+#if !(defined(_X86_) || defined(__x86_64) || defined(__ia64__)) || defined(__arm64ec__) || defined(__rv64ec__)
 #undef __MACHINEIW64
 #define __MACHINEIW64 __MACHINEZ
 #endif
@@ -165,17 +165,17 @@ _CRT_END_C_HEADER
 #define __MACHINEIA64 __MACHINEZ
 #endif
 
-#if !(defined(__ia64__) || defined(__x86_64)) || defined(__arm64ec__)
+#if !(defined(__ia64__) || defined(__x86_64)) || defined(__arm64ec__) || defined(__rv64ec__)
 #undef __MACHINEW64
 #define __MACHINEW64 __MACHINEZ
 #endif
 
-#if !(defined(_X86_) || defined(__x86_64)) || defined(__arm64ec__)
+#if !(defined(_X86_) || defined(__x86_64)) || defined(__arm64ec__) || defined(__rv64ec__)
 #undef __MACHINEI
 #define __MACHINEI __MACHINEZ
 #endif
 
-#if !(defined(_X86_) || defined(__x86_64)) || defined(__arm64ec__)
+#if !(defined(_X86_) || defined(__x86_64)) || defined(__arm64ec__) || defined(__rv64ec__)
 #undef __MACHINEX86X
 #define __MACHINEX86X __MACHINEZ
 #endif
@@ -185,7 +185,7 @@ _CRT_END_C_HEADER
 #define __MACHINEX86X_NOX64 __MACHINEZ
 #endif
 
-#if !(defined(_X86_) || defined(__x86_64)) || defined(__ia64__) || defined(__arm64ec__)
+#if !(defined(_X86_) || defined(__x86_64)) || defined(__ia64__) || defined(__arm64ec__) || defined(__rv64ec__)
 #undef __MACHINEX86X_NOIA64
 #define __MACHINEX86X_NOIA64 __MACHINEZ
 #endif
@@ -216,7 +216,7 @@ _CRT_END_C_HEADER
 #define __MACHINEARM_ARM64 __MACHINEZ
 #endif
 
-#if !(defined(__x86_64)) || defined(__arm64ec__)
+#if !(defined(__x86_64)) || defined(__arm64ec__) || defined(__rv64ec__)
 #undef __MACHINEX64
 #define __MACHINEX64 __MACHINEZ
 #endif

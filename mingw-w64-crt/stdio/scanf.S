@@ -25,7 +25,7 @@
              expanded as variadic arguments when calling func
 */
 
-#if defined(__x86_64__) && !defined(__arm64ec__)
+#if defined(__x86_64__) && !defined(__arm64ec__) && !defined(__rv64ec__)
 
     .text
     .align 16
@@ -240,5 +240,72 @@ __argtos:
     mov     sp, x29
     ldp     x29, x30, [sp], #16
     ret
+
+#elif defined(__rv64ec__)
+
+    .text
+    .balign 16
+    .globl "#__argtos"
+    .def "#__argtos"; .scl 2; .type 32; .endef
+    .weak_anti_dep __argtos
+    .set __argtos, "#__argtos"
+
+    .seh_proc "#__argtos"
+"#__argtos":
+    addi    sp, sp, -16
+    .seh_stackalloc 16
+    sd      ra, 8(sp)
+    .seh_save_reg ra, 8
+    sd      fp, 0(sp)
+    .seh_save_reg fp, 0
+    mv      fp, sp
+    .seh_set_fp
+    .seh_endprologue
+
+    ld      t0, 48(fp)
+    li      t1, 2
+    bleu    a3, t1, .Lskip
+    addi    t2, a3, -2
+    addi    t3, t2, 1
+    andi    t3, t3, -2
+    slli    t3, t3, 3
+    addi    t3, t3, 32
+    sub     sp, sp, t3
+    addi    t4, sp, 32
+    addi    t5, a2, 16
+.Lloop:
+    ld      t6, 0(t5)
+    sd      t6, 0(t4)
+    addi    t5, t5, 8
+    addi    t4, t4, 8
+    addi    t2, t2, -1
+    bnez    t2, .Lloop
+    j       .Lload_regs
+.Lskip:
+    addi    sp, sp, -32
+.Lload_regs:
+    beqz    a3, .Ldo_call
+    ld      t1, 0(a2)
+    li      t2, 1
+    beq     a3, t2, .L1arg
+    ld      a3, 8(a2)
+.L1arg:
+    mv      a2, t1
+.Ldo_call:
+    lla     t2, __os_rv64x_check_icall
+    ld      t2, 0(t2)
+    beqz    t2, .Ldirect
+    li      t1, 0
+    jalr    ra, t2, 0
+.Ldirect:
+    mv      t2, t0
+    jalr    ra, t2, 0
+
+    mv      sp, fp
+    ld      fp, 0(sp)
+    ld      ra, 8(sp)
+    addi    sp, sp, 16
+    ret
+    .seh_endproc
 
 #endif

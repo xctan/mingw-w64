@@ -13,7 +13,7 @@ Many of the symbols referenced here are supplied by the linker. This file has
 been constructed with LLVM/LLD in mind.
 */
 
-#if defined(__x86_64__) || defined(__aarch64__)
+#if defined(__x86_64__) || defined(__aarch64__) || defined(__riscv)
 #  define PTR .quad
 #  define ALIGN 8
 #elif defined(__i386__) || defined(__arm__)
@@ -23,7 +23,7 @@ been constructed with LLVM/LLD in mind.
 #  error "Load config structure is unimplemented for the current architecture."
 #endif
 
-#if defined(__x86_64__)
+#if defined(__x86_64__) && !defined(__arm64ec__) && !defined(__rv64ec__)
 /*
 GuardCFCheckDispatch is only used on x86_64. For other platforms it should be 0.
 Ref: https://docs.microsoft.com/en-us/windows/win32/secbp/pe-metadata
@@ -105,7 +105,7 @@ SYM(_load_config_used):
 	PTR	CFGSYM(__guard_longjmp_table) /* GuardLongJumpTargetTable */
 	PTR	CFGSYM(__guard_longjmp_count) /* GuardLongJumpTargetCount */
 	PTR	0 /* DynamicValueRelocTable */
-#if defined(__arm64ec__)
+#if defined(__arm64ec__) || defined(__rv64ec__)
 	PTR	SYM(__chpe_metadata) /* CHPEMetadataPointer */
 #else
 	PTR	0 /* CHPEMetadataPointer */

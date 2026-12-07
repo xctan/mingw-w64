@@ -98,7 +98,11 @@ _CRT_BEGIN_C_HEADER
     __MINGW_EXTENSION unsigned __int64 Part[2];
   } SETJMP_FLOAT128;
 
+#ifdef __rv64ec__
+#define _JBLEN 18
+#else
 #define _JBLEN 16
+#endif
   typedef SETJMP_FLOAT128 _JBTYPE;
 
   typedef struct _JUMP_BUFFER {
@@ -126,6 +130,11 @@ _CRT_BEGIN_C_HEADER
     SETJMP_FLOAT128 Xmm13;
     SETJMP_FLOAT128 Xmm14;
     SETJMP_FLOAT128 Xmm15;
+#ifdef __rv64ec__
+    __MINGW_EXTENSION unsigned __int64 Fp;
+    __MINGW_EXTENSION unsigned __int64 S1;
+    __MINGW_EXTENSION unsigned __int64 Reserved[2];
+#endif
   } _JUMP_BUFFER;
 
 #elif defined(_ARM_)
@@ -202,7 +211,7 @@ _CRTIMP int __cdecl __attribute__ ((__nothrow__,__returns_twice__)) _setjmp(jmp_
 _CRTIMP int __cdecl __attribute__ ((__nothrow__,__returns_twice__)) _setjmpex(jmp_buf _Buf, void *_Frame); /* for non-i386 setjmpex.h and aarch64 setjmp.h */
 #endif
 
-#if defined(__i386__) || defined(__arm__) || defined(__aarch64__) || defined(__arm64ec__)
+#if defined(__i386__) || defined(__arm__) || defined(__aarch64__) || defined(__arm64ec__) || defined(__rv64ec__)
 __MINGW_ATTRIB_NORETURN __attribute__ ((__nothrow__)) void __cdecl __mingw_longjmp(jmp_buf _Buf, int _Value);
 #endif
 
@@ -220,7 +229,7 @@ _CRT_END_C_HEADER
 #endif
 #if defined(__i386__) /* i386 _setjmp and _setjmp3 functions always store SEH registration frame for unwind */
 #  define setjmp(BUF) _setjmp3((BUF), 2, NULL /*UnwindFunc*/, -1 /*TryLevel*/)
-#elif defined(__x86_64__) && !defined(__arm64ec__) /* amd64 requires current stack pointer address */
+#elif defined(__x86_64__) && !defined(__arm64ec__) && !defined(__rv64ec__) /* amd64 requires current stack pointer address */
 #  if defined(_INC_SETJMPEX)
 #    if (defined(__GNUC__) && __GNUC__ >= 14) || (defined(__clang__) && __clang_major__ >= 22)
 #      define setjmp(BUF) _setjmpex((BUF), __builtin_stack_address())
@@ -241,6 +250,14 @@ _CRT_END_C_HEADER
 #    define setjmp(BUF) _setjmpex((BUF), __builtin_sponentry())
 #  elif defined(__SEH__) && !defined(__USE_MINGW_SETJMP_NON_SEH)
 #    define setjmp(BUF) _setjmp((BUF), __builtin_sponentry())
+#  else
+#    define setjmp(BUF) _setjmp((BUF), NULL)
+#  endif
+#elif defined(__rv64ec__)
+#  if defined(_INC_SETJMPEX)
+#    define setjmp(BUF) _setjmpex((BUF), __builtin_frame_address(0))
+#  elif defined(__SEH__) && !defined(__USE_MINGW_SETJMP_NON_SEH)
+#    define setjmp(BUF) _setjmp((BUF), NULL)
 #  else
 #    define setjmp(BUF) _setjmp((BUF), NULL)
 #  endif
@@ -265,8 +282,14 @@ _CRT_END_C_HEADER
 #  else
 #    define longjmp __mingw_longjmp
 #  endif
-#elif defined(__x86_64__) && !defined(__arm64ec__) /* amd64 longjmp function uses SEH frame for unwind on demand only when is non-NULL */
+#elif defined(__x86_64__) && !defined(__arm64ec__) && !defined(__rv64ec__) /* amd64 longjmp function uses SEH frame for unwind on demand only when is non-NULL */
 #  define longjmp longjmp
+#elif defined(__rv64ec__)
+#  if defined(__USE_MINGW_SETJMP_NON_SEH)
+#    define longjmp __mingw_longjmp
+#  else
+#    define longjmp longjmp
+#  endif
 #elif defined(__arm__) || defined(__aarch64__) || defined(__arm64ec__) /* arm32, arm64 and arm64ec longjmp functions always use SEH frame for unwind */
 #  if defined(_INC_SETJMPEX) || (defined(__SEH__) && !defined(__USE_MINGW_SETJMP_NON_SEH))
 #    define longjmp longjmp

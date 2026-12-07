@@ -5,7 +5,7 @@
  */
 #include <math.h>
 
-#if (defined(_AMD64_) && !defined(_ARM64EC_)) || (defined(__x86_64__) && !defined(__arm64ec__))
+#if (defined(_AMD64_) && !defined(_ARM64EC_) && !defined(_RV64EC_)) || (defined(__x86_64__) && !defined(__arm64ec__) && !defined(__rv64ec__))
 #include <xmmintrin.h>
 #endif
 
@@ -17,6 +17,8 @@ long lrintf (float x)
     "frintx %s1, %s1\n\t"
     "fcvtzs %w0, %s1\n\t"
     : "=r" (retval), "+w" (x));
+#elif defined(__rv64ec__) || defined(_RV64EC_)
+  __asm__ __volatile__ ("fcvt.w.s %0, %1" : "=r" (retval) : "f" (x));
 #elif defined(_AMD64_) || defined(__x86_64__)
   retval = _mm_cvtss_si32(_mm_load_ss(&x));
 #elif defined(_X86_) || defined(__i386__)

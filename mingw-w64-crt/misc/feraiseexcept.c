@@ -21,7 +21,7 @@ int feraiseexcept(int flags)
     fegetenv(&env);
     env._Fe_stat |= fenv_encode(flags, flags);
     fesetenv(&env);
-#if defined(__i386__) || (defined(__x86_64__) && !defined(__arm64ec__))
+#if defined(__i386__) || (defined(__x86_64__) && !defined(__arm64ec__) && !defined(__rv64ec__))
     __asm__ volatile ("fwait\n\t");
 #endif
     return 0;

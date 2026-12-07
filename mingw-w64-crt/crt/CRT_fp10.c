@@ -29,7 +29,7 @@ void __cdecl _fpreset (void)
   _control87(_PC_64, _MCW_PC);
   if (__i386_pre_msvcr80_sse_mxcsr_reset)
     __i386_pre_msvcr80_sse_mxcsr_reset();
-#elif defined(__x86_64__) && !defined(__arm64ec__)
+#elif defined(__x86_64__) && !defined(__arm64ec__) && !defined(__rv64ec__)
   /* msvcrt _fpreset() on x86-64 does not touch the x87 FPU unit at all,
    * msvcrt _fpreset() on x86-64 always resets SSE MXCSR to the default,
    * so reset x87 FPU unit now (the default precision after reset is 64-bit) */

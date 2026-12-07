@@ -11,7 +11,7 @@
    fesetenv recognizes it by address and installs the environment set at
    app startup.  Its contents encode that environment, so a copy works too.
    On x86 it is defined next to _fpreset in CRT_fp*.c instead.  */
-#if defined(__arm64ec__)
+#if defined(__arm64ec__) || defined(__rv64ec__)
 /* MXCSR 0x1f80.  */
 const fenv_t __mingw_fe_dfl_env = { 0x3f00003f, 0 };
 #elif !defined(__i386__) && !defined(__x86_64__)
@@ -51,7 +51,7 @@ int fesetenv(const fenv_t *env)
        to nearest encodes as { 0, 0 }.  */
     if (env == FE_DFL_ENV) {
         _fpreset();
-#if defined(__i386__) || (defined(__x86_64__) && !defined(__arm64ec__))
+#if defined(__i386__) || (defined(__x86_64__) && !defined(__arm64ec__) && !defined(__rv64ec__))
         /* DLL _fpreset on i386 and mingw-w64 _fpreset wrapper on x86-64
          * reinitialize the x87 unit and also reset MXCSR, so no change is
          * needed.  */
@@ -69,7 +69,7 @@ int fesetenv(const fenv_t *env)
     if (!fenv_decode(env->_Fe_stat, &x87_stat, &stat))
         return 1;
 
-#if defined(__i386__) || (defined(__x86_64__) && !defined(__arm64ec__))
+#if defined(__i386__) || (defined(__x86_64__) && !defined(__arm64ec__) && !defined(__rv64ec__))
     __mingw_setfp(&x87_cw, mask, &x87_stat, ~0);
     if (__mingw_has_sse())
         __mingw_setfp_sse(&cw, mask, &stat, ~0);
